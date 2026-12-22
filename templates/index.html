@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>BeautifulSoul | Web Scraper</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <main class="container">
+    <header>
+      <p class="eyebrow">PYTHON • BEAUTIFULSOUP • FLASK</p>
+      <h1>Beautiful<span>Soul</span></h1>
+      <p class="subtitle">A simple, responsible web scraping workspace.</p>
+    </header>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% for category, message in messages %}
+        <div class="alert {{ category }}">{{ message }}</div>
+      {% endfor %}
+    {% endwith %}
+
+    <section class="panel">
+      <h2>Start scraping</h2>
+      <form method="post">
+        <label for="url">Website URL</label>
+        <input id="url" name="url" type="url" placeholder="https://quotes.toscrape.com/" value="{{ source_url }}" required>
+        <div class="two-col">
+          <div>
+            <label for="selector">CSS selector</label>
+            <input id="selector" name="selector" value="{{ selector or 'a' }}" placeholder="h1, p, a, .quote">
+          </div>
+          <div>
+            <label for="field">Extract</label>
+            <select id="field" name="field">
+              <option value="text" {% if field == 'text' %}selected{% endif %}>Text</option>
+              <option value="link" {% if field == 'link' %}selected{% endif %}>Link URL (href)</option>
+              <option value="image" {% if field == 'image' %}selected{% endif %}>Image URL (src)</option>
+            </select>
+          </div>
+        </div>
+        <button type="submit">Scrape website</button>
+      </form>
+      <p class="hint">Try the practice site: https://quotes.toscrape.com/ — check its current robots.txt and terms first.</p>
+    </section>
+
+    {% if results %}
+    <section class="panel">
+      <div class="results-heading">
+        <div><p class="eyebrow">SCRAPE RESULTS</p><h2>{{ page_title }}</h2></div>
+        <span class="count">{{ results|length }} items</span>
+      </div>
+      <p class="source">{{ source_url }} · selector: <code>{{ selector }}</code></p>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>#</th><th>HTML tag</th><th>Extracted value</th></tr></thead>
+          <tbody>
+          {% for item in results %}
+            <tr><td>{{ loop.index }}</td><td><code>{{ item.tag }}</code></td><td class="value">{{ item.value }}</td></tr>
+          {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      <div class="downloads">
+        <a href="{{ url_for('download', filename=csv_file) }}">Download CSV</a>
+        <a href="{{ url_for('download', filename=json_file) }}">Download JSON</a>
+      </div>
+    </section>
+    {% endif %}
+    <footer>Use only on websites you are authorized to access. Respect robots.txt, terms, rate limits and privacy.</footer>
+  </main>
+</body>
+</html>
